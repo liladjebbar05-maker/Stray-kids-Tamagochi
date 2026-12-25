@@ -1,29 +1,58 @@
+const EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
+let livingHatchInterval = null;
+
+function formatCountdown(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
+}
+
+function getEggRemainingMs() {
+  if (!state.eggStartTime) {
+    state.eggStartTime = Date.now();
+    saveState();
+  }
+  return Math.max(0, EGG_HATCH_DURATION_MS - (Date.now() - state.eggStartTime));
+}
+
 registerRoomModule('living', {
-  _interval: null,
-
   render(container) {
-    const member = getSelectedMember();
-
-    if (this._interval) {
-      clearInterval(this._interval);
-      this._interval = null;
+    if (livingHatchInterval) {
+      clearInterval(livingHatchInterval);
+      livingHatchInterval = null;
     }
 
+    const member = getSelectedMember();
+
     if (!state.hatched) {
+      const remaining = getEggRemainingMs();
+      const ready = remaining <= 0;
+
       container.innerHTML = `
         <div class="h-full flex flex-col items-center justify-center gap-3 pb-12">
           <img id="livingEgg" src="egg.png" alt="Œuf" class="egg-float pixel-img w-36 h-36 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]" />
           <div class="px-3 py-1.5 rounded-lg bg-black/70 text-[8px] text-amber-100">
-            ŒUF AU SALON
+            ŒUF
           </div>
-          <div id="eggCountdown" class="px-3 py-1.5 rounded-lg bg-black/75 border border-amber-300/30 text-[7px] text-amber-200">
-            Calcul...
+          <div id="eggCountdown" class="px-3 py-1 rounded-lg bg-black/60 border border-amber-300/30 text-[7px] text-amber-200">
+            ${ready ? 'PRÊT !' : formatCountdown(remaining)}
           </div>
-          <button id="livingHatchBtn" class="btn-pixel px-4 py-2.5 rounded-xl bg-amber-400 text-[#1b1726] text-[8px] opacity-50">
-            ÉCLORE (24H)
+          <button
+            id="livingHatchBtn"
+            ${ready ? '' : 'disabled'}
+            class="btn-pixel px-4 py-2.5 rounded-xl text-[8px] ${
+              ready
+                ? 'bg-amber-400 text-[#1b1726]'
+                : 'bg-white/15 text-white/40 cursor-not-allowed'
+            }"
+          >
+            ÉCLORE
           </button>
         </div>
       `;
+
       const egg = document.getElementById('livingEgg');
       if (egg) {
         egg.addEventListener('error', () => {
@@ -32,26 +61,32 @@ registerRoomModule('living', {
       }
 
       const hatchBtn = document.getElementById('livingHatchBtn');
-      const countdownEl = document.getElementById('eggCountdown');
+      hatchBtn.addEventListener('click', () => {
+        if (getEggRemainingMs() > 0) return;
+        openHatchModal();
+      });
 
-      const syncCountdown = () => {
-        if (state.hatched || !countdownEl || !hatchBtn) return;
-        const rem = getEggRemainingMs();
-        if (rem <= 0) {
-          countdownEl.textContent = "L'œuf est prêt à éclore !";
-          hatchBtn.textContent = 'ÉCLORE MAINTENANT';
-          hatchBtn.classList.remove('opacity-50');
-        } else {
-          countdownEl.textContent = `Éclosion dans : ${formatDuration(rem)}`;
-          hatchBtn.textContent = 'ÉCLORE (24H)';
-          hatchBtn.classList.add('opacity-50');
-        }
-      };
-
-      syncCountdown();
-      this._interval = setInterval(syncCountdown, 1000);
-
-      hatchBtn.addEventListener('click', () => openHatchModal());
+      if (!ready) {
+        livingHatchInterval = setInterval(() => {
+          const left = getEggRemainingMs();
+          const countdownEl = document.getElementById('eggCountdown');
+          const btnEl = document.getElementById('livingHatchBtn');
+          if (!countdownEl || !btnEl) {
+            clearInterval(livingHatchInterval);
+            livingHatchInterval = null;
+            return;
+          }
+          if (left <= 0) {
+            countdownEl.textContent = 'PRÊT !';
+            btnEl.disabled = false;
+            btnEl.className = 'btn-pixel px-4 py-2.5 rounded-xl text-[8px] bg-amber-400 text-[#1b1726]';
+            clearInterval(livingHatchInterval);
+            livingHatchInterval = null;
+          } else {
+            countdownEl.textContent = formatCountdown(left);
+          }
+        }, 1000);
+      }
       return;
     }
 
