@@ -106,13 +106,22 @@
           START
         </button>
       </div>
-      <button
-        id="loginBtn"
-        type="button"
-        class="btn-pixel absolute top-3 right-3 z-40 px-3 py-1.5 rounded-lg bg-black/75 border border-white/30 text-[10px] font-bold text-amber-200"
-      >
-        SE CONNECTER
-      </button>
+      <div class="absolute top-3 right-3 z-40 flex items-center gap-1.5">
+        <button
+          id="btn-push"
+          type="button"
+          class="btn-pixel px-2.5 py-1.5 rounded-lg bg-amber-400/90 text-[#1b1726] text-[10px] font-bold shadow"
+        >
+          NOTIFS
+        </button>
+        <button
+          id="loginBtn"
+          type="button"
+          class="btn-pixel px-3 py-1.5 rounded-lg bg-black/75 border border-white/30 text-[10px] font-bold text-amber-200"
+        >
+          SE CONNECTER
+        </button>
+      </div>
     </div>
 
     <!-- Modale Créer un compte / Se connecter -->
@@ -345,6 +354,60 @@
       refreshLoginLabel();
     })();
   </script>
+
+  <script>
+    (function () {
+      const WORKER_URL = 'https://stray-kids-tamagochi.lila-djebbar-05.workers.dev';
+      const VAPID_PUBLIC_KEY = 'BNni-mNXTfosFVJ610mt5hqZEFFcOmInJ7OqDj8XDMRicw3BoNPNtcUpBBWNUMV7BGX8UfDQcuh29cBPCdBduyA';
+      const PUSH_DONE_KEY = 'skz_tama_push_enabled_v1';
+      const btnPush = document.getElementById('btn-push');
+
+      function syncPushButton() {
+        if (!btnPush) return;
+        const alreadyDone =
+          localStorage.getItem(PUSH_DONE_KEY) === '1' &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted';
+        btnPush.classList.toggle('hidden', alreadyDone);
+      }
+
+      function urlBase64ToUint8Array(base64String) {
+        const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+        const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+        const raw = atob(base64);
+        return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+      }
+
+      async function enablePush() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') return;
+
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+
+        const res = await fetch(`${WORKER_URL}/subscribe`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sub)
+        });
+
+        const data = await res.json();
+        if (data?.ok) {
+          localStorage.setItem(PUSH_DONE_KEY, '1');
+          syncPushButton();
+        }
+      }
+
+      syncPushButton();
+      btnPush?.addEventListener('click', enablePush);
+    })();
+  </script>
+
   <script src="core.js"></script>
   <script src="living.js"></script>
   <script src="kitchen.js"></script>
