@@ -1,20 +1,13 @@
 {
   "name": "SKZ Tamagotchi",
   "short_name": "SKZ Tama",
-  "start_url": "./",
+  "start_url": "/Stray-kids-Tamagochi/",
+  "scope": "/Stray-kids-Tamagochi/",
   "display": "standalone",
   "background_color": "#14111d",
   "theme_color": "#14111d",
   "icons": [
-    {
-      "src": "egg.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "egg.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/Stray-kids-Tamagochi/egg.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/Stray-kids-Tamagochi/egg.png", "sizes": "512x512", "type": "image/png" }
   ]
 }
