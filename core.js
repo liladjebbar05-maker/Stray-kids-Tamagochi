@@ -14,35 +14,38 @@ const MEMBERS = [
   { id: 'bangchan', name: 'Bang Chan', img: 'Bangchan.png', food: 'food_curry.jpg',           foodName: 'Curry' },
   { id: 'leeknow',  name: 'Lee Know',  img: 'leeknow.png',  food: 'food_pudding.png',         foodName: 'Pudding' },
   { id: 'changbin', name: 'Changbin',  img: 'Changbin.png', food: 'food_jajangmyeon.jpg',     foodName: 'Jajangmyeon' },
-  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.png',         foodName: 'Sashimis' },
+  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.png',         foodName: 'Sashimi' },
   { id: 'jisung',   name: 'Han',       img: 'Jisung.png',   food: 'food_cheesecake.png',      foodName: 'Cheesecake' },
   { id: 'felix',    name: 'Felix',     img: 'felix.png',    food: 'food_budae.jpg',           foodName: 'Budae Jjigae' },
   { id: 'seungmin', name: 'Seungmin',  img: 'Seungmin.png', food: 'food_gukbap.jpg',          foodName: 'Gukbap' },
-  { id: 'in',       name: 'I.N',       img: 'I.N.png',      food: 'food_strawberry_cake.jpg', foodName: 'Gâteau Fraise' }
+  { id: 'in',       name: 'I.N',       img: 'I.N.png',      food: 'food_strawberry_cake.jpg', foodName: 'Gâteau fraises' }
 ];
 
 const FOODS_BASE = [
-  { id: 'bubble_tea', name: 'Bubble Tea', img: 'bubble_tea.jpg', gain: 5,  price: 3,  cat: 'Boisson' },
-  { id: 'pop_corn',   name: 'Pop-corn',   img: 'pop_corn.jpg',   gain: 10, price: 5,  cat: 'Tapas' },
-  { id: 'onigiri',    name: 'Onigiri',    img: 'onigiri.jpg',    gain: 10, price: 5,  cat: 'Tapas' },
-  { id: 'ice_cream',  name: 'Glace',      img: 'ice_cream.jpg',  gain: 10, price: 5,  cat: 'Tapas' },
-  { id: 'croissant',  name: 'Croissant',  img: 'croissant.jpg',  gain: 10, price: 5,  cat: 'Tapas' },
-  { id: 'corn_dog',   name: 'Corn Dog',   img: 'corn_dog.jpg',   gain: 15, price: 8,  cat: 'Gros plat' },
-  { id: 'pizza',      name: 'Pizza',      img: 'pizza.jpg',      gain: 15, price: 8,  cat: 'Gros plat' },
-  { id: 'sandwich',   name: 'Sandwich',   img: 'sandwich.jpg',   gain: 15, price: 8,  cat: 'Gros plat' }
+  { id: 'bubble_tea', name: 'Bubble Tea', img: 'bubble_tea.jpg', gain: 5,  price: 3, cat: 'Boisson' },
+  { id: 'pop_corn',   name: 'Popcorn',    img: 'pop_corn.jpg',   gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'onigiri',    name: 'Onigiri',    img: 'onigiri.jpg',    gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'ice_cream',  name: 'Glace',      img: 'ice_cream.jpg',  gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'croissant',  name: 'Croissant',  img: 'croissant.jpg',  gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'corn_dog',   name: 'Corn Dog',   img: 'corn_dog.jpg',   gain: 15, price: 8, cat: 'Plat' },
+  { id: 'pizza',      name: 'Pizza',      img: 'pizza.jpg',      gain: 15, price: 8, cat: 'Plat' },
+  { id: 'sandwich',   name: 'Sandwich',   img: 'sandwich.jpg',   gain: 15, price: 8, cat: 'Plat' }
 ];
 
 const SOAPS_BASE = [
-  { id: 'basic',    name: 'Savon Basic', img: 'soap_basic.png',    gain: 10, price: 0 },
-  { id: 'honey',    name: 'Miel',        img: 'soap_honey.png',    gain: 15, price: 5 },
-  { id: 'heart',    name: 'Cœur Bleu',   img: 'soap_heart.png',    gain: 20, price: 10 },
-  { id: 'lavender', name: 'Lavande',     img: 'soap_lavender.png', gain: 30, price: 15 }
+  { id: 'basic',    name: 'Basic',     img: 'soap_basic.png',    gain: 10, price: 0 },
+  { id: 'honey',    name: 'Miel',      img: 'soap_honey.png',    gain: 15, price: 5 },
+  { id: 'heart',    name: 'Cœur bleu', img: 'soap_heart.png',    gain: 20, price: 10 },
+  { id: 'lavender', name: 'Lavande',   img: 'soap_lavender.png', gain: 30, price: 15 }
 ];
 
+const ROOM_MODULES = {};
+let hatchTimer = null;
+let pendingMember = null;
+
 function createDefaultState() {
-  const foodInv = {};
+  const foodInv = { signature: 1 };
   FOODS_BASE.forEach(f => { foodInv[f.id] = 1; });
-  foodInv.signature = 1;
 
   const soapInv = {};
   SOAPS_BASE.forEach(s => { soapInv[s.id] = 1; });
@@ -53,92 +56,103 @@ function createDefaultState() {
     hatched: false,
     memberId: null,
     isNight: false,
+    atTable: false,
+    inTub: false,
     coins: 20,
-    stats: { hunger: 70, clean: 75, happy: 75, energy: 80 },
+    hunger: 70,
+    clean: 75,
+    happy: 75,
+    energy: 80,
     foodInv,
     soapInv,
+    lastSleepTick: Date.now(),
     lastMsg: 'Bienvenue au salon ! Fais éclore ton œuf.'
   };
 }
 
-let state = loadState();
-let hatchTimer = null;
-let pendingMember = null;
-const RoomModules = {};
-
 function loadState() {
+  const fallback = createDefaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultState();
+    if (!raw) return fallback;
     const parsed = JSON.parse(raw);
-    const def = createDefaultState();
     return {
-      ...def,
+      ...fallback,
       ...parsed,
-      stats: { ...def.stats, ...(parsed.stats || {}) },
-      foodInv: { ...def.foodInv, ...(parsed.foodInv || {}) },
-      soapInv: { ...def.soapInv, ...(parsed.soapInv || {}) }
+      foodInv: { ...fallback.foodInv, ...(parsed.foodInv || {}) },
+      soapInv: { ...fallback.soapInv, ...(parsed.soapInv || {}) }
     };
   } catch (err) {
-    return createDefaultState();
+    console.warn('Erreur chargement sauvegarde :', err);
+    return fallback;
   }
 }
+
+let state = loadState();
 
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {}
-}
-
-function clampStat(val) {
-  return Math.max(0, Math.min(100, Math.round(val)));
-}
-
-function getSelectedMember() {
-  return MEMBERS.find(m => m.id === state.memberId) || null;
-}
-
-function setMessage(msg) {
-  state.lastMsg = msg;
-  const el = document.getElementById('statusBanner');
-  if (el) el.textContent = msg;
-  saveState();
-}
-
-function addCoins(delta) {
-  state.coins = Math.max(0, state.coins + delta);
-  saveState();
-  renderStatsBar();
-}
-
-function modifyStats(delta) {
-  if (delta.hunger) state.stats.hunger = clampStat(state.stats.hunger + delta.hunger);
-  if (delta.clean)  state.stats.clean  = clampStat(state.stats.clean + delta.clean);
-  if (delta.happy)  state.stats.happy  = clampStat(state.stats.happy + delta.happy);
-  if (delta.energy) state.stats.energy = clampStat(state.stats.energy + delta.energy);
-  saveState();
-  renderStatsBar();
-}
-
-function registerRoomModule(key, mod) {
-  RoomModules[key] = mod;
+  } catch (err) {
+    console.warn('Erreur sauvegarde auto :', err);
+  }
 }
 
 function $(id) {
   return document.getElementById(id);
 }
 
-function renderStatsBar() {
-  $('coinsVal').textContent = state.coins;
-  $('hungerVal').textContent = state.stats.hunger;
-  $('cleanVal').textContent = state.stats.clean;
-  $('happyVal').textContent = state.stats.happy;
-  $('energyVal').textContent = state.stats.energy;
+function registerRoomModule(roomKey, mod) {
+  ROOM_MODULES[roomKey] = mod;
+}
+
+function getSelectedMember() {
+  return MEMBERS.find(m => m.id === state.memberId) || null;
+}
+
+function clampStat(val) {
+  return Math.max(0, Math.min(100, Math.round(val)));
+}
+
+function updateStatsUI() {
+  if ($('coinsVal'))  $('coinsVal').textContent = state.coins;
+  if ($('hungerVal')) $('hungerVal').textContent = state.hunger;
+  if ($('cleanVal'))  $('cleanVal').textContent = state.clean;
+  if ($('happyVal'))  $('happyVal').textContent = state.happy;
+  if ($('energyVal')) $('energyVal').textContent = state.energy;
+}
+
+function modifyStats(deltas = {}) {
+  if (typeof deltas.hunger === 'number') state.hunger = clampStat(state.hunger + deltas.hunger);
+  if (typeof deltas.clean  === 'number') state.clean  = clampStat(state.clean  + deltas.clean);
+  if (typeof deltas.happy  === 'number') state.happy  = clampStat(state.happy  + deltas.happy);
+  if (typeof deltas.energy === 'number') state.energy = clampStat(state.energy + deltas.energy);
+  updateStatsUI();
+  saveState();
+}
+
+function addCoins(amount) {
+  state.coins = Math.max(0, Math.round(state.coins + amount));
+  updateStatsUI();
+  saveState();
+}
+
+function setMessage(msg) {
+  state.lastMsg = msg;
+  saveState();
+  const banner = $('statusBanner');
+  if (!banner) return;
+  banner.textContent = msg;
+  banner.className = 'fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-xl bg-black/85 border border-amber-300/40 text-[7px] text-amber-100 max-w-[320px] text-center pointer-events-none';
+  clearTimeout(setMessage._t);
+  setMessage._t = setTimeout(() => {
+    banner.className = 'hidden';
+  }, 2400);
 }
 
 function setBackground(roomKey, direction = 0) {
   const bg = $('bgLayer');
-  const room = ROOMS[roomKey];
+  const room = ROOMS[roomKey] || ROOMS.living;
   const src = (roomKey === 'bedroom' && state.isNight) ? room.nightImg : room.img;
 
   if (direction !== 0) {
@@ -163,52 +177,7 @@ function setBackground(roomKey, direction = 0) {
   testImg.src = src;
 }
 
-function showTitleScreen() {
-  state.started = false;
-  saveState();
-  $('titleScreen').classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-  $('topBar').classList.add('hidden');
-  $('statsBar').classList.add('hidden');
-  $('roomContainer').classList.add('hidden');
-  $('navBar').classList.add('hidden');
-}
-
-function enterHouse(roomKey = null) {
-  state.started = true;
-  if (roomKey) state.currentRoom = roomKey;
-  if (!state.hatched) state.currentRoom = 'living';
-  saveState();
-
-  $('titleScreen').classList.add('opacity-0', 'pointer-events-none');
-  setTimeout(() => $('titleScreen').classList.add('hidden'), 250);
-
-  $('topBar').classList.remove('hidden');
-  $('statsBar').classList.remove('hidden');
-  $('roomContainer').classList.remove('hidden');
-  $('navBar').classList.remove('hidden');
-  renderAll(0);
-}
-
-function goToRoom(nextRoom) {
-  if (!state.hatched && nextRoom !== 'living') {
-    setMessage("Fais d'abord éclore l'œuf au salon !");
-    return;
-  }
-  const prevIdx = ROOM_ORDER.indexOf(state.currentRoom);
-  const nextIdx = ROOM_ORDER.indexOf(nextRoom);
-  const dir = nextIdx > prevIdx ? 1 : -1;
-  state.currentRoom = nextRoom;
-  saveState();
-  renderAll(dir);
-}
-
-function renderAll(direction = 0) {
-  const room = ROOMS[state.currentRoom];
-  $('roomLabel').textContent = room.label;
-  $('statusBanner').textContent = state.lastMsg;
-  setBackground(state.currentRoom, direction);
-  renderStatsBar();
-
+function updateNavUI() {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const key = btn.dataset.room;
     const active = key === state.currentRoom;
@@ -222,11 +191,67 @@ function renderAll(direction = 0) {
           : 'bg-white/10 text-white'
     }`;
   });
+}
 
-  const mod = RoomModules[state.currentRoom];
+function renderCurrentRoom(direction = 0) {
+  const room = ROOMS[state.currentRoom] || ROOMS.living;
+  $('roomLabel').textContent = room.label;
+  setBackground(state.currentRoom, direction);
+  updateStatsUI();
+  updateNavUI();
+
+  const container = $('roomContainer');
+  const mod = ROOM_MODULES[state.currentRoom];
   if (mod && typeof mod.render === 'function') {
-    mod.render($('roomContainer'));
+    mod.render(container);
+  } else {
+    container.innerHTML = '';
   }
+}
+
+function goToRoom(nextRoom) {
+  if (!ROOM_ORDER.includes(nextRoom)) return;
+  if (!state.hatched && nextRoom !== 'living') {
+    setMessage("Fais d'abord éclore ton œuf au salon !");
+    return;
+  }
+  const prevIdx = ROOM_ORDER.indexOf(state.currentRoom);
+  const nextIdx = ROOM_ORDER.indexOf(nextRoom);
+  const dir = nextIdx > prevIdx ? 1 : -1;
+  state.currentRoom = nextRoom;
+  saveState();
+  renderCurrentRoom(dir);
+}
+
+function enterHouse(roomKey = 'living') {
+  state.started = true;
+  if (!state.hatched) roomKey = 'living';
+  state.currentRoom = ROOM_ORDER.includes(roomKey) ? roomKey : 'living';
+  saveState();
+
+  const title = $('titleScreen');
+  title.classList.add('opacity-0', 'pointer-events-none');
+  setTimeout(() => title.classList.add('hidden'), 250);
+
+  $('topBar').classList.remove('hidden');
+  $('statsBar').classList.remove('hidden');
+  $('roomContainer').classList.remove('hidden');
+  $('navBar').classList.remove('hidden');
+
+  renderCurrentRoom(0);
+}
+
+function showTitleScreen() {
+  state.started = false;
+  saveState();
+
+  $('topBar').classList.add('hidden');
+  $('statsBar').classList.add('hidden');
+  $('roomContainer').classList.add('hidden');
+  $('navBar').classList.add('hidden');
+
+  const title = $('titleScreen');
+  title.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
 }
 
 function openHatchModal() {
@@ -234,6 +259,7 @@ function openHatchModal() {
   $('hatchModal').classList.remove('hidden');
   $('keepMemberBtn').classList.add('hidden');
   $('hatchStatus').textContent = "L'étagère tourne...";
+  pendingMember = null;
 
   const targetIdx = Math.floor(Math.random() * MEMBERS.length);
   let currentIdx = 0;
@@ -273,20 +299,47 @@ function confirmHatchMember() {
   if (!pendingMember) return;
   state.hatched = true;
   state.memberId = pendingMember.id;
-  state.lastMsg = `${pendingMember.name} a rejoint la Stay House !`;
+  state.currentRoom = 'living';
   saveState();
+
   $('hatchModal').classList.add('hidden');
-  renderAll(0);
+  setMessage(`${pendingMember.name} a rejoint Stay House !`);
+  renderCurrentRoom(0);
+}
+
+function checkNightFatigue() {
+  const hour = new Date().getHours();
+  const isNightHour = hour >= 21 || hour < 6;
+  const now = Date.now();
+  const elapsedMinutes = (now - (state.lastSleepTick || now)) / 60000;
+
+  if (isNightHour && elapsedMinutes >= 1 && state.hatched) {
+    const ticks = Math.min(10, Math.floor(elapsedMinutes));
+    state.lastSleepTick = now;
+    modifyStats({ energy: -2 * ticks });
+    if (state.currentRoom === 'bedroom' && !state.isNight) {
+      state.isNight = true;
+      setBackground('bedroom', 0);
+      renderCurrentRoom(0);
+    }
+    setMessage("Il est après 21h : l'énergie baisse, pense à coucher ton membre !");
+  } else if (elapsedMinutes >= 1) {
+    state.lastSleepTick = now;
+    saveState();
+  }
 }
 
 function initCore() {
-  $('startBtn').addEventListener('click', () => enterHouse('living'));
+  $('startBtn').addEventListener('click', () => enterHouse(state.currentRoom));
   $('homeBtn').addEventListener('click', () => showTitleScreen());
   $('keepMemberBtn').addEventListener('click', confirmHatchMember);
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => goToRoom(btn.dataset.room));
   });
+
+  checkNightFatigue();
+  setInterval(checkNightFatigue, 30000);
 
   if (state.started) {
     enterHouse(state.currentRoom);
