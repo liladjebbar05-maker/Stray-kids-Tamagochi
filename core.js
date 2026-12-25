@@ -144,12 +144,40 @@ function clampStat(val) {
   return Math.max(0, Math.min(100, Math.round(val)));
 }
 
+function updateHudAvatar() {
+  const img = $('hudAvatarImg');
+  const label = $('hudAvatarLabel');
+  const member = getSelectedMember();
+  if (!img || !label) return;
+
+  if (state.hatched && member) {
+    img.src = member.img;
+    img.alt = member.name;
+    img.classList.add('hud-avatar-img');
+    img.classList.remove('p-1.5', 'object-contain');
+    label.textContent = member.name.toUpperCase();
+  } else {
+    img.src = 'egg.png';
+    img.alt = 'Œuf';
+    img.classList.remove('hud-avatar-img');
+    img.classList.add('p-1.5', 'object-contain');
+    label.textContent = 'ŒUF';
+  }
+}
+
 function updateStatsUI() {
-  if ($('coinsVal'))  $('coinsVal').textContent = state.coins;
-  if ($('hungerVal')) $('hungerVal').textContent = state.hunger;
-  if ($('cleanVal'))  $('cleanVal').textContent = state.clean;
-  if ($('happyVal'))  $('happyVal').textContent = state.happy;
-  if ($('energyVal')) $('energyVal').textContent = state.energy;
+  const setBar = (valId, barId, val) => {
+    const pct = clampStat(val);
+    if ($(valId)) $(valId).textContent = pct;
+    if ($(barId)) $(barId).style.width = `${pct}%`;
+  };
+
+  if ($('coinsVal')) $('coinsVal').textContent = state.coins;
+  setBar('hungerVal', 'hungerBar', state.hunger);
+  setBar('cleanVal',  'cleanBar',  state.clean);
+  setBar('happyVal',  'happyBar',  state.happy);
+  setBar('energyVal', 'energyBar', state.energy);
+  updateHudAvatar();
 }
 
 function modifyStats(deltas = {}) {
@@ -173,7 +201,7 @@ function setMessage(msg) {
   const banner = $('statusBanner');
   if (!banner) return;
   banner.textContent = msg;
-  banner.className = 'fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-xl bg-black/85 border border-amber-300/40 text-[7px] text-amber-100 max-w-[320px] text-center pointer-events-none';
+  banner.className = 'fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-xl bg-black/85 border border-amber-300/40 text-[10px] font-bold text-amber-100 max-w-[320px] text-center pointer-events-none';
   clearTimeout(setMessage._t);
   setMessage._t = setTimeout(() => {
     banner.className = 'hidden';
@@ -214,7 +242,7 @@ function updateNavUI() {
     const active = key === state.currentRoom;
     const locked = !state.hatched && key !== 'living';
     btn.disabled = locked;
-    btn.className = `nav-btn btn-pixel py-2 rounded-xl text-[7px] ${
+    btn.className = `nav-btn btn-pixel py-2.5 rounded-xl text-[9px] font-bold ${
       active
         ? 'bg-amber-400 text-[#1b1726]'
         : locked
@@ -262,10 +290,12 @@ function enterHouse(roomKey = 'living') {
   state.currentRoom = ROOM_ORDER.includes(roomKey) ? roomKey : 'living';
   saveState();
 
+  const startBtn = $('startBtn');
+  startBtn?.blur();
+
   const title = $('titleScreen');
   if (title) {
-    title.classList.add('opacity-0', 'pointer-events-none');
-    setTimeout(() => title.classList.add('hidden'), 250);
+    title.classList.add('hidden');
   }
 
   ['topBar', 'statsBar', 'roomContainer', 'navBar'].forEach(id => {
@@ -282,7 +312,7 @@ function showTitleScreen() {
 
   const title = $('titleScreen');
   if (title) {
-    title.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+    title.classList.remove('hidden');
   }
 }
 
@@ -306,7 +336,7 @@ function openHatchModal() {
   const renderShelf = (activeIdx) => {
     if (!$('shelfGrid')) return;
     $('shelfGrid').innerHTML = MEMBERS.map((m, i) => `
-      <div class="px-1 py-1.5 rounded-lg text-[6px] text-center border ${
+      <div class="px-1.5 py-2 rounded-lg text-[10px] font-bold text-center border ${
         i === activeIdx
           ? 'bg-amber-400 text-[#1b1726] border-white scale-105'
           : 'bg-black/50 text-white/75 border-white/15'
