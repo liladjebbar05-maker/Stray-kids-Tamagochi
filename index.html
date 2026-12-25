@@ -2,19 +2,18 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SKZ Tamagotchi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @font-face {
-      font-family: 'PressStart2P';
-      src: url('Press Start 2P.gif') format('gif');
-    }
     body {
-      font-family: 'PressStart2P', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       background: #14111d;
       color: #fff;
       overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      margin: 0;
     }
     .pixel-img {
       image-rendering: pixelated;
@@ -26,6 +25,13 @@
     .btn-pixel:active:not(:disabled) {
       transform: scale(0.96);
     }
+    .btn-pixel:focus,
+    .btn-pixel:focus-visible,
+    button:focus,
+    button:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
     .egg-float {
       animation: floatEgg 2.6s ease-in-out infinite;
     }
@@ -36,27 +42,53 @@
     #bgLayer {
       background-size: cover;
       background-position: center;
-      transition: transform 0.25s ease, opacity 0.25s ease;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .hud-card {
+      background: rgba(16, 13, 24, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+    }
+    .hud-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      transform: scale(1.22);
+      transform-origin: 50% 20%;
+    }
+    .stat-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .stat-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
   </style>
 </head>
-<body class="h-screen w-screen flex items-center justify-center select-none">
-  <div id="app" class="relative w-full max-w-[430px] h-full max-h-[820px] bg-[#1b1726] overflow-hidden shadow-2xl border border-white/10">
+<body class="flex items-center justify-center select-none">
+  <div id="app" class="relative w-full max-w-[430px] h-full sm:h-[92dvh] sm:max-h-[820px] bg-[#1b1726] overflow-hidden sm:rounded-3xl shadow-2xl border border-white/10 flex flex-col">
     <!-- Fond de pièce -->
     <div id="bgLayer" class="absolute inset-0 z-0"></div>
 
-    <!-- Écran titre : GIF plein écran + zone cliquable Start au centre -->
-    <div id="titleScreen" class="relative z-30 h-full w-full overflow-hidden transition-opacity duration-200">
+    <!-- Écran titre -->
+    <div id="titleScreen" class="relative z-30 h-full w-full overflow-hidden bg-[#6e9ed4] flex items-center justify-center">
       <img
-        src="Press Start 2P.gif"
+        src="Press Start 2P.GIF"
         alt="Titre"
-        class="pixel-img absolute inset-0 h-full w-full object-cover pointer-events-none"
+        class="pixel-img w-full h-full object-contain pointer-events-none"
         onerror="this.style.display='none'"
       />
       <button
         id="loginBtn"
         type="button"
-        class="btn-pixel absolute top-3 right-3 z-40 px-3 py-1.5 rounded-lg bg-black/65 border border-white/30 text-[7px] text-amber-200"
+        class="btn-pixel absolute top-3 right-3 z-40 px-3 py-1.5 rounded-lg bg-black/75 border border-white/30 text-[10px] font-bold text-amber-200"
       >
         SE CONNECTER
       </button>
@@ -64,7 +96,7 @@
         id="startBtn"
         type="button"
         aria-label="Start"
-        class="btn-pixel absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-40 w-40 h-14 rounded-lg bg-transparent text-transparent focus:outline-none focus:ring-2 focus:ring-amber-300/70"
+        class="btn-pixel absolute left-1/2 top-[58%] -translate-x-1/2 -translate-y-1/2 z-40 w-44 h-14 rounded-xl bg-transparent text-transparent"
       >
         Start
       </button>
@@ -74,10 +106,10 @@
     <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
       <div class="w-full max-w-[330px] rounded-2xl bg-[#241e33] border border-amber-300/40 p-4 flex flex-col gap-3">
         <div class="grid grid-cols-2 gap-1.5">
-          <button id="tabLoginBtn" type="button" class="btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]">
+          <button id="tabLoginBtn" type="button" class="btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[10px] font-bold">
             SE CONNECTER
           </button>
-          <button id="tabRegisterBtn" type="button" class="btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]">
+          <button id="tabRegisterBtn" type="button" class="btn-pixel py-2 rounded-lg bg-white/10 text-white text-[10px] font-bold">
             CRÉER COMPTE
           </button>
         </div>
@@ -87,178 +119,48 @@
           type="text"
           maxlength="16"
           placeholder="Pseudo"
-          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300"
+          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs text-white outline-none focus:border-amber-300"
         />
         <input
           id="loginPasswordInput"
           type="password"
           maxlength="32"
           placeholder="Mot de passe"
-          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300"
+          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-xs text-white outline-none focus:border-amber-300"
         />
-        <div id="authErrorMsg" class="hidden text-[6px] text-rose-300 text-center"></div>
+        <div id="authErrorMsg" class="hidden text-[10px] text-rose-300 text-center"></div>
 
         <div class="grid grid-cols-2 gap-2">
-          <button id="cancelLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-white/15 text-[7px]">ANNULER</button>
-          <button id="saveLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-amber-400 text-[#1b1726] text-[7px]">VALIDER</button>
+          <button id="cancelLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-white/15 text-[10px] font-bold">ANNULER</button>
+          <button id="saveLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-amber-400 text-[#1b1726] text-[10px] font-bold">VALIDER</button>
         </div>
       </div>
     </div>
 
     <!-- Barre du haut -->
-    <header id="topBar" class="hidden relative z-20 flex items-center justify-between px-3 py-2.5 bg-black/65 border-b border-white/10">
-      <button id="homeBtn" class="btn-pixel px-2.5 py-1.5 rounded-lg bg-white/15 text-[7px]">ACCUEIL</button>
-      <div id="roomLabel" class="text-[8px] text-amber-300">SALON</div>
-      <div class="px-2.5 py-1.5 rounded-lg bg-black/50 text-[7px] text-amber-200">
+    <header id="topBar" class="hidden relative z-20 shrink-0 flex items-center justify-between px-3 py-2 bg-black/75 border-b border-white/10">
+      <button id="homeBtn" type="button" class="btn-pixel px-2.5 py-1.5 rounded-lg bg-white/15 text-[10px] font-bold">ACCUEIL</button>
+      <div id="roomLabel" class="text-xs font-bold text-amber-300 tracking-wider">SALON</div>
+      <div class="px-2.5 py-1.5 rounded-lg bg-black/60 border border-amber-300/25 text-[10px] font-bold text-amber-200">
         🪙 <span id="coinsVal">0</span>
       </div>
     </header>
 
-    <!-- Jauges -->
-    <div id="statsBar" class="hidden relative z-20 grid grid-cols-4 gap-1.5 px-3 py-2 bg-black/55 text-[6px]">
-      <div class="px-2 py-1 rounded bg-white/10 text-center">FAIM <span id="hungerVal">0</span></div>
-      <div class="px-2 py-1 rounded bg-white/10 text-center">PROPRE <span id="cleanVal">0</span></div>
-      <div class="px-2 py-1 rounded bg-white/10 text-center">JOIE <span id="happyVal">0</span></div>
-      <div class="px-2 py-1 rounded bg-white/10 text-center">ÉNERGIE <span id="energyVal">0</span></div>
-    </div>
+    <!-- Rectangle HUD : Tête/Œuf à gauche + 4 jauges (2x2) à droite -->
+    <section id="statsBar" class="hidden relative z-20 shrink-0 px-3 pt-2.5 pb-1">
+      <div class="hud-card rounded-2xl p-2.5 flex items-center gap-3">
+        <div class="shrink-0 flex flex-col items-center gap-1">
+          <div class="w-16 h-16 rounded-xl overflow-hidden bg-white/10 border border-amber-300/40 flex items-center justify-center">
+            <img id="hudAvatarImg" src="egg.png" alt="Membre" class="pixel-img hud-avatar-img" />
+          </div>
+          <span id="hudAvatarLabel" class="text-[9px] font-bold text-amber-200 max-w-[72px] truncate">ŒUF</span>
+        </div>
 
-    <!-- Zone de la pièce -->
-    <main id="roomContainer" class="hidden relative z-10 h-[calc(100%-132px)] w-full"></main>
-
-    <!-- Navigation -->
-    <nav id="navBar" class="hidden absolute bottom-0 inset-x-0 z-20 grid grid-cols-5 gap-1 p-2 bg-black/75 border-t border-white/10">
-      <button class="nav-btn" data-room="kitchen">CUISINE</button>
-      <button class="nav-btn" data-room="bath">BAIN</button>
-      <button class="nav-btn" data-room="living">SALON</button>
-      <button class="nav-btn" data-room="bedroom">CHAMBRE</button>
-      <button class="nav-btn" data-room="games">JEUX</button>
-    </nav>
-
-    <!-- Modale d'éclosion -->
-    <div id="hatchModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4">
-      <div class="w-full max-w-[340px] rounded-2xl bg-[#241e33] border border-amber-300/40 p-4 flex flex-col gap-3">
-        <div id="hatchStatus" class="text-center text-[8px] text-amber-200">L'étagère tourne...</div>
-        <div id="shelfGrid" class="grid grid-cols-2 gap-1.5"></div>
-        <button id="keepMemberBtn" class="hidden btn-pixel py-2.5 rounded-xl bg-amber-400 text-[#1b1726] text-[8px]">
-          GARDER
-        </button>
-      </div>
-    </div>
-
-    <!-- Bandeau de statut -->
-    <div id="statusBanner" class="hidden"></div>
-  </div>
-
-  <script>
-    (function () {
-      const ACCOUNTS_KEY = 'skz_tama_accounts_v1';
-      const SESSION_KEY = 'skz_tama_username';
-
-      const loginBtn = document.getElementById('loginBtn');
-      const loginModal = document.getElementById('loginModal');
-      const tabLoginBtn = document.getElementById('tabLoginBtn');
-      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-      const loginInput = document.getElementById('loginUsernameInput');
-      const passwordInput = document.getElementById('loginPasswordInput');
-      const errorMsg = document.getElementById('authErrorMsg');
-      const cancelBtn = document.getElementById('cancelLoginBtn');
-      const saveBtn = document.getElementById('saveLoginBtn');
-
-      let mode = 'login';
-
-      function readAccounts() {
-        try {
-          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
-        } catch (_) {
-          return {};
-        }
-      }
-
-      function setMode(nextMode) {
-        mode = nextMode;
-        errorMsg.classList.add('hidden');
-        errorMsg.textContent = '';
-
-        if (mode === 'login') {
-          tabLoginBtn.className = 'btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]';
-          tabRegisterBtn.className = 'btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]';
-          saveBtn.textContent = 'CONNEXION';
-        } else {
-          tabRegisterBtn.className = 'btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]';
-          tabLoginBtn.className = 'btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]';
-          saveBtn.textContent = 'CRÉER';
-        }
-      }
-
-      function showError(text) {
-        errorMsg.textContent = text;
-        errorMsg.classList.remove('hidden');
-      }
-
-      function refreshLoginLabel() {
-        const saved = (localStorage.getItem(SESSION_KEY) || '').trim();
-        loginBtn.textContent = saved ? saved.toUpperCase() : 'SE CONNECTER';
-      }
-
-      loginBtn?.addEventListener('click', () => {
-        setMode('login');
-        loginInput.value = localStorage.getItem(SESSION_KEY) || '';
-        passwordInput.value = '';
-        loginModal.classList.remove('hidden');
-        loginInput.focus();
-      });
-
-      tabLoginBtn?.addEventListener('click', () => setMode('login'));
-      tabRegisterBtn?.addEventListener('click', () => setMode('register'));
-
-      cancelBtn?.addEventListener('click', () => {
-        loginModal.classList.add('hidden');
-      });
-
-      saveBtn?.addEventListener('click', () => {
-        const pseudo = loginInput.value.trim();
-        const password = passwordInput.value;
-
-        if (!pseudo || password.length < 4) {
-          showError('Pseudo et mot de passe (4+ car.) requis.');
-          return;
-        }
-
-        const accounts = readAccounts();
-        const key = pseudo.toLowerCase();
-
-        if (mode === 'register') {
-          if (accounts[key]) {
-            showError('Ce pseudo existe déjà.');
-            return;
-          }
-          accounts[key] = { pseudo, password };
-          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
-          localStorage.setItem(SESSION_KEY, pseudo);
-          refreshLoginLabel();
-          loginModal.classList.add('hidden');
-          return;
-        }
-
-        const account = accounts[key];
-        if (!account || account.password !== password) {
-          showError('Pseudo ou mot de passe incorrect.');
-          return;
-        }
-
-        localStorage.setItem(SESSION_KEY, account.pseudo);
-        refreshLoginLabel();
-        loginModal.classList.add('hidden');
-      });
-
-      refreshLoginLabel();
-    })();
-  </script>
-  <script src="core.js"></script>
-  <script src="living.js"></script>
-  <script src="kitchen.js"></script>
-  <script src="bath.js"></script>
-  <script src="bedroom.js"></script>
-  <script src="games.js"></script>
-</body>
-</html>
+        <div class="flex-1 min-w-0 grid grid-cols-2 gap-2">
+          <div class="px-2.5 py-1.5 rounded-xl bg-white/10">
+            <div class="flex items-center justify-between text-[10px] font-bold">
+              <span class="text-amber-200">FAIM</span>
+              <span id="hungerVal">0</span>
+            </div>
+            <div class="stat-track">
+              <div id="hungerBar" class="stat-fill bg-
