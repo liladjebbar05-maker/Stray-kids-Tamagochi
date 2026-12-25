@@ -31,21 +31,22 @@ registerRoomModule('living', {
       const ready = remaining <= 0;
 
       container.innerHTML = `
-        <div class="h-full flex flex-col items-center justify-center gap-3 pb-12">
+        <div class="h-full flex flex-col items-center justify-center gap-3 px-4 py-4">
           <img id="livingEgg" src="egg.png" alt="Œuf" class="egg-float pixel-img w-36 h-36 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.45)]" />
-          <div class="px-3 py-1.5 rounded-lg bg-black/70 text-[8px] text-amber-100">
+          <div class="px-3.5 py-1.5 rounded-xl bg-black/75 border border-white/15 text-xs font-bold text-amber-100">
             ŒUF
           </div>
-          <div id="eggCountdown" class="px-3 py-1 rounded-lg bg-black/60 border border-amber-300/30 text-[7px] text-amber-200">
+          <div id="eggCountdown" class="px-3.5 py-1.5 rounded-xl bg-black/70 border border-amber-300/35 text-xs font-bold text-amber-200">
             ${ready ? 'PRÊT !' : formatCountdown(remaining)}
           </div>
           <button
             id="livingHatchBtn"
+            type="button"
             ${ready ? '' : 'disabled'}
-            class="btn-pixel px-4 py-2.5 rounded-xl text-[8px] ${
+            class="btn-pixel px-5 py-2.5 rounded-xl text-xs font-bold ${
               ready
                 ? 'bg-amber-400 text-[#1b1726]'
-                : 'bg-white/15 text-white/40 cursor-not-allowed'
+                : 'bg-black/60 text-white/50 border border-white/15 cursor-not-allowed'
             }"
           >
             ÉCLORE
@@ -79,7 +80,7 @@ registerRoomModule('living', {
           if (left <= 0) {
             countdownEl.textContent = 'PRÊT !';
             btnEl.disabled = false;
-            btnEl.className = 'btn-pixel px-4 py-2.5 rounded-xl text-[8px] bg-amber-400 text-[#1b1726]';
+            btnEl.className = 'btn-pixel px-5 py-2.5 rounded-xl text-xs font-bold bg-amber-400 text-[#1b1726]';
             clearInterval(livingHatchInterval);
             livingHatchInterval = null;
           } else {
@@ -91,12 +92,12 @@ registerRoomModule('living', {
     }
 
     container.innerHTML = `
-      <div class="h-full flex flex-col items-center justify-center gap-2.5 pb-12">
+      <div class="h-full flex flex-col items-center justify-center gap-3 px-4 py-4">
         <img src="${member.img}" alt="${member.name}" class="egg-float pixel-img w-36 h-36 object-contain drop-shadow-[0_10px_14px_rgba(0,0,0,0.5)]" />
-        <div class="px-3.5 py-2 rounded-xl bg-black/70 border border-amber-300/40 text-[9px] text-amber-200">
+        <div class="px-4 py-2 rounded-xl bg-black/75 border border-amber-300/40 text-xs font-bold text-amber-200">
           ${member.name.toUpperCase()}
         </div>
-        <button id="petBtn" class="btn-pixel px-4 py-2 rounded-xl bg-pink-400 text-[#1b1726] text-[7px]">
+        <button id="petBtn" type="button" class="btn-pixel px-4 py-2.5 rounded-xl bg-pink-400 text-[#1b1726] text-xs font-bold">
           CÂLIN (+5 BONHEUR)
         </button>
       </div>
