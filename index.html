@@ -47,10 +47,25 @@
 
     <!-- Écran titre -->
     <div id="titleScreen" class="relative z-30 h-full w-full flex flex-col items-center justify-center gap-6 p-6 bg-black/75 transition-opacity duration-200">
+      <button id="loginBtn" type="button" class="btn-pixel absolute top-3 right-3 z-40 px-3 py-1.5 rounded-lg bg-white/15 border border-white/25 text-[7px] text-amber-200">
+        SE CONNECTER
+      </button>
       <img src="Press Start 2P.gif" alt="Titre" class="pixel-img max-h-48 object-contain" onerror="this.style.display='none'" />
       <button id="startBtn" class="btn-pixel px-6 py-3 rounded-xl bg-amber-400 text-[#1b1726] text-[10px]">
         ENTRER
       </button>
+    </div>
+
+    <!-- Modale de connexion (pseudo local) -->
+    <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div class="w-full max-w-[320px] rounded-2xl bg-[#241e33] border border-amber-300/40 p-4 flex flex-col gap-3">
+        <div class="text-center text-[8px] text-amber-200">SE CONNECTER</div>
+        <input id="loginUsernameInput" type="text" maxlength="16" placeholder="Ton pseudo" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300" />
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cancelLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-white/15 text-[7px]">ANNULER</button>
+          <button id="saveLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-amber-400 text-[#1b1726] text-[7px]">VALIDER</button>
+        </div>
+      </div>
     </div>
 
     <!-- Barre du haut -->
@@ -97,6 +112,44 @@
     <div id="statusBanner" class="hidden"></div>
   </div>
 
+  <script>
+    (function () {
+      const STORAGE_KEY = 'skz_tama_username';
+      const loginBtn = document.getElementById('loginBtn');
+      const loginModal = document.getElementById('loginModal');
+      const loginInput = document.getElementById('loginUsernameInput');
+      const cancelBtn = document.getElementById('cancelLoginBtn');
+      const saveBtn = document.getElementById('saveLoginBtn');
+
+      function refreshLoginLabel() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        loginBtn.textContent = saved ? saved.toUpperCase() : 'SE CONNECTER';
+      }
+
+      loginBtn?.addEventListener('click', () => {
+        loginInput.value = localStorage.getItem(STORAGE_KEY) || '';
+        loginModal.classList.remove('hidden');
+        loginInput.focus();
+      });
+
+      cancelBtn?.addEventListener('click', () => {
+        loginModal.classList.add('hidden');
+      });
+
+      saveBtn?.addEventListener('click', () => {
+        const pseudo = loginInput.value.trim();
+        if (pseudo) {
+          localStorage.setItem(STORAGE_KEY, pseudo);
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        refreshLoginLabel();
+        loginModal.classList.add('hidden');
+      });
+
+      refreshLoginLabel();
+    })();
+  </script>
   <script src="core.js"></script>
   <script src="living.js"></script>
   <script src="kitchen.js"></script>
