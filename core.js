@@ -14,7 +14,7 @@ const MEMBERS = [
   { id: 'bangchan', name: 'Bang Chan', img: 'Bangchan.png', food: 'food_curry.jpg',           foodName: 'Curry' },
   { id: 'leeknow',  name: 'Lee Know',  img: 'leeknow.png',  food: 'food_pudding.png',         foodName: 'Pudding' },
   { id: 'changbin', name: 'Changbin',  img: 'Changbin.png', food: 'food_jajangmyeon.jpg',     foodName: 'Jajangmyeon' },
-  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.png',         foodName: 'Sashimi' },
+  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.jpg',         foodName: 'Sashimi' },
   { id: 'jisung',   name: 'Han',       img: 'Jisung.png',   food: 'food_cheesecake.png',      foodName: 'Cheesecake' },
   { id: 'felix',    name: 'Felix',     img: 'felix.png',    food: 'food_budae.jpg',           foodName: 'Budae Jjigae' },
   { id: 'seungmin', name: 'Seungmin',  img: 'Seungmin.png', food: 'food_gukbap.jpg',          foodName: 'Gukbap' },
@@ -40,6 +40,7 @@ const SOAPS_BASE = [
 ];
 
 const ROOM_MODULES = {};
+const EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
 let hatchTimer = null;
 let pendingMember = null;
 
@@ -50,11 +51,13 @@ function createDefaultState() {
   const soapInv = {};
   SOAPS_BASE.forEach(s => { soapInv[s.id] = 1; });
 
+  const now = Date.now();
   return {
     started: false,
     currentRoom: 'living',
     hatched: false,
     memberId: null,
+    eggStartTime: now,
     isNight: false,
     atTable: false,
     inTub: false,
@@ -65,8 +68,8 @@ function createDefaultState() {
     energy: 80,
     foodInv,
     soapInv,
-    lastSleepTick: Date.now(),
-    lastMsg: 'Bienvenue au salon ! Fais éclore ton œuf.'
+    lastSleepTick: now,
+    lastMsg: "Bienvenue au salon ! L'œuf éclora dans 24h."
   };
 }
 
@@ -76,12 +79,16 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
-    return {
+    const merged = {
       ...fallback,
       ...parsed,
       foodInv: { ...fallback.foodInv, ...(parsed.foodInv || {}) },
       soapInv: { ...fallback.soapInv, ...(parsed.soapInv || {}) }
     };
+    if (typeof merged.eggStartTime !== 'number' || Number.isNaN(merged.eggStartTime)) {
+      merged.eggStartTime = Date.now();
+    }
+    return merged;
   } catch (err) {
     console.warn('Erreur chargement sauvegarde :', err);
     return fallback;
@@ -96,6 +103,20 @@ function saveState() {
   } catch (err) {
     console.warn('Erreur sauvegarde auto :', err);
   }
+}
+
+function getEggRemainingMs() {
+  if (state.hatched) return 0;
+  const elapsed = Date.now() - (state.eggStartTime || Date.now());
+  return Math.max(0, EGG_HATCH_DURATION_MS - elapsed);
+}
+
+function formatDuration(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
 }
 
 function $(id) {
@@ -256,6 +277,11 @@ function showTitleScreen() {
 
 function openHatchModal() {
   if (state.hatched || hatchTimer) return;
+  const remaining = getEggRemainingMs();
+  if (remaining > 0) {
+    setMessage(`Patience ! Encore ${formatDuration(remaining)} avant l'éclosion.`);
+    return;
+  }
   $('hatchModal').classList.remove('hidden');
   $('keepMemberBtn').classList.add('hidden');
   $('hatchStatus').textContent = "L'étagère tourne...";
