@@ -329,13 +329,20 @@ function openHatchModal() {
   if ($('hatchStatus')) $('hatchStatus').textContent = "L'étagère tourne...";
   pendingMember = null;
 
+  const grid = $('shelfGrid');
+  if (grid) {
+    grid.style.backgroundImage = "url('shelves_member.png')";
+    grid.style.backgroundSize = '100% 100%';
+    grid.style.backgroundRepeat = 'no-repeat';
+    grid.style.backgroundPosition = 'center';
+  }
+
   const targetIdx = Math.floor(Math.random() * MEMBERS.length);
   let currentIdx = 0;
   let steps = 0;
   const totalSteps = 20 + targetIdx;
 
   const renderShelf = (activeIdx, selectable = false) => {
-    const grid = $('shelfGrid');
     if (!grid) return;
 
     grid.innerHTML = MEMBERS.map((m, i) => {
@@ -344,12 +351,17 @@ function openHatchModal() {
         <button
           type="button"
           data-member-idx="${i}"
-          class="hatch-member-btn btn-pixel px-1.5 py-2 rounded-lg text-[10px] font-bold text-center border ${
+          aria-label="${m.name}"
+          class="hatch-member-btn btn-pixel min-h-[78px] rounded-lg flex items-end justify-center p-1 transition ${
             isSelected
-              ? 'bg-amber-400 text-[#1b1726] border-white scale-105'
-              : 'bg-black/50 text-white/75 border-white/15'
-          }"
-        >${m.name}</button>
+              ? 'ring-2 ring-amber-300 bg-amber-300/20'
+              : 'bg-transparent hover:bg-white/10'
+          } ${selectable ? 'cursor-pointer' : 'pointer-events-none'}"
+        >
+          <span class="px-1.5 py-0.5 rounded bg-black/70 text-[8px] font-bold text-amber-100 leading-none">
+            ${m.name}
+          </span>
+        </button>
       `;
     }).join('');
 
@@ -378,7 +390,7 @@ function openHatchModal() {
       hatchTimer = null;
       pendingMember = MEMBERS[targetIdx];
       renderShelf(targetIdx, true);
-      if ($('hatchStatus')) $('hatchStatus').textContent = `C'est ${pendingMember.name} ! (Clique pour changer)`;
+      if ($('hatchStatus')) $('hatchStatus').textContent = `C'est ${pendingMember.name} ! (Clique sur l'étagère pour changer)`;
       if ($('keepMemberBtn')) {
         $('keepMemberBtn').textContent = `GARDER ${pendingMember.name.toUpperCase()}`;
         $('keepMemberBtn').classList.remove('hidden');
