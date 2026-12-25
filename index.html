@@ -70,11 +70,34 @@
       </button>
     </div>
 
-    <!-- Modale de connexion (pseudo local) -->
+    <!-- Modale Créer un compte / Se connecter -->
     <div id="loginModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div class="w-full max-w-[320px] rounded-2xl bg-[#241e33] border border-amber-300/40 p-4 flex flex-col gap-3">
-        <div class="text-center text-[8px] text-amber-200">SE CONNECTER</div>
-        <input id="loginUsernameInput" type="text" maxlength="16" placeholder="Ton pseudo" class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300" />
+      <div class="w-full max-w-[330px] rounded-2xl bg-[#241e33] border border-amber-300/40 p-4 flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="tabLoginBtn" type="button" class="btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]">
+            SE CONNECTER
+          </button>
+          <button id="tabRegisterBtn" type="button" class="btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]">
+            CRÉER COMPTE
+          </button>
+        </div>
+
+        <input
+          id="loginUsernameInput"
+          type="text"
+          maxlength="16"
+          placeholder="Pseudo"
+          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300"
+        />
+        <input
+          id="loginPasswordInput"
+          type="password"
+          maxlength="32"
+          placeholder="Mot de passe"
+          class="w-full px-3 py-2 rounded-lg bg-black/60 border border-white/15 text-[8px] text-white outline-none focus:border-amber-300"
+        />
+        <div id="authErrorMsg" class="hidden text-[6px] text-rose-300 text-center"></div>
+
         <div class="grid grid-cols-2 gap-2">
           <button id="cancelLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-white/15 text-[7px]">ANNULER</button>
           <button id="saveLoginBtn" type="button" class="btn-pixel py-2 rounded-xl bg-amber-400 text-[#1b1726] text-[7px]">VALIDER</button>
@@ -128,23 +151,65 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'skz_tama_username';
+      const ACCOUNTS_KEY = 'skz_tama_accounts_v1';
+      const SESSION_KEY = 'skz_tama_username';
+
       const loginBtn = document.getElementById('loginBtn');
       const loginModal = document.getElementById('loginModal');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
       const loginInput = document.getElementById('loginUsernameInput');
+      const passwordInput = document.getElementById('loginPasswordInput');
+      const errorMsg = document.getElementById('authErrorMsg');
       const cancelBtn = document.getElementById('cancelLoginBtn');
       const saveBtn = document.getElementById('saveLoginBtn');
 
+      let mode = 'login';
+
+      function readAccounts() {
+        try {
+          return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        errorMsg.classList.add('hidden');
+        errorMsg.textContent = '';
+
+        if (mode === 'login') {
+          tabLoginBtn.className = 'btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]';
+          tabRegisterBtn.className = 'btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]';
+          saveBtn.textContent = 'CONNEXION';
+        } else {
+          tabRegisterBtn.className = 'btn-pixel py-2 rounded-lg bg-amber-400 text-[#1b1726] text-[7px]';
+          tabLoginBtn.className = 'btn-pixel py-2 rounded-lg bg-white/10 text-white text-[7px]';
+          saveBtn.textContent = 'CRÉER';
+        }
+      }
+
+      function showError(text) {
+        errorMsg.textContent = text;
+        errorMsg.classList.remove('hidden');
+      }
+
       function refreshLoginLabel() {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = (localStorage.getItem(SESSION_KEY) || '').trim();
         loginBtn.textContent = saved ? saved.toUpperCase() : 'SE CONNECTER';
       }
 
       loginBtn?.addEventListener('click', () => {
-        loginInput.value = localStorage.getItem(STORAGE_KEY) || '';
+        setMode('login');
+        loginInput.value = localStorage.getItem(SESSION_KEY) || '';
+        passwordInput.value = '';
         loginModal.classList.remove('hidden');
         loginInput.focus();
       });
+
+      tabLoginBtn?.addEventListener('click', () => setMode('login'));
+      tabRegisterBtn?.addEventListener('click', () => setMode('register'));
 
       cancelBtn?.addEventListener('click', () => {
         loginModal.classList.add('hidden');
@@ -152,11 +217,36 @@
 
       saveBtn?.addEventListener('click', () => {
         const pseudo = loginInput.value.trim();
-        if (pseudo) {
-          localStorage.setItem(STORAGE_KEY, pseudo);
-        } else {
-          localStorage.removeItem(STORAGE_KEY);
+        const password = passwordInput.value;
+
+        if (!pseudo || password.length < 4) {
+          showError('Pseudo et mot de passe (4+ car.) requis.');
+          return;
         }
+
+        const accounts = readAccounts();
+        const key = pseudo.toLowerCase();
+
+        if (mode === 'register') {
+          if (accounts[key]) {
+            showError('Ce pseudo existe déjà.');
+            return;
+          }
+          accounts[key] = { pseudo, password };
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+          localStorage.setItem(SESSION_KEY, pseudo);
+          refreshLoginLabel();
+          loginModal.classList.add('hidden');
+          return;
+        }
+
+        const account = accounts[key];
+        if (!account || account.password !== password) {
+          showError('Pseudo ou mot de passe incorrect.');
+          return;
+        }
+
+        localStorage.setItem(SESSION_KEY, account.pseudo);
         refreshLoginLabel();
         loginModal.classList.add('hidden');
       });
