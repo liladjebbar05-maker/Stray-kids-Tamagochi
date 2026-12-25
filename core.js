@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'house_save_v1';
+const USERNAME_STORAGE_KEY = 'skz_tama_username';
 
 const ROOM_ORDER = ['kitchen', 'bath', 'living', 'bedroom', 'games'];
 
@@ -105,6 +106,14 @@ function saveState() {
   }
 }
 
+function getPlayerUsername() {
+  try {
+    return (localStorage.getItem(USERNAME_STORAGE_KEY) || '').trim();
+  } catch (_) {
+    return '';
+  }
+}
+
 function getEggRemainingMs() {
   if (state.hatched) return 0;
   const elapsed = Date.now() - (state.eggStartTime || Date.now());
@@ -173,6 +182,7 @@ function setMessage(msg) {
 
 function setBackground(roomKey, direction = 0) {
   const bg = $('bgLayer');
+  if (!bg) return;
   const room = ROOMS[roomKey] || ROOMS.living;
   const src = (roomKey === 'bedroom' && state.isNight) ? room.nightImg : room.img;
 
@@ -216,17 +226,19 @@ function updateNavUI() {
 
 function renderCurrentRoom(direction = 0) {
   const room = ROOMS[state.currentRoom] || ROOMS.living;
-  $('roomLabel').textContent = room.label;
+  if ($('roomLabel')) $('roomLabel').textContent = room.label;
   setBackground(state.currentRoom, direction);
   updateStatsUI();
   updateNavUI();
 
   const container = $('roomContainer');
   const mod = ROOM_MODULES[state.currentRoom];
-  if (mod && typeof mod.render === 'function') {
-    mod.render(container);
-  } else {
-    container.innerHTML = '';
+  if (container) {
+    if (mod && typeof mod.render === 'function') {
+      mod.render(container);
+    } else {
+      container.innerHTML = '';
+    }
   }
 }
 
@@ -251,28 +263,27 @@ function enterHouse(roomKey = 'living') {
   saveState();
 
   const title = $('titleScreen');
-  title.classList.add('opacity-0', 'pointer-events-none');
-  setTimeout(() => title.classList.add('hidden'), 250);
+  if (title) {
+    title.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => title.classList.add('hidden'), 250);
+  }
 
-  $('topBar').classList.remove('hidden');
-  $('statsBar').classList.remove('hidden');
-  $('roomContainer').classList.remove('hidden');
-  $('navBar').classList.remove('hidden');
+  ['topBar', 'statsBar', 'roomContainer', 'navBar'].forEach(id => {
+    $(id)?.classList.remove('hidden');
+  });
 
   renderCurrentRoom(0);
 }
 
 function showTitleScreen() {
-  state.started = false;
-  saveState();
-
-  $('topBar').classList.add('hidden');
-  $('statsBar').classList.add('hidden');
-  $('roomContainer').classList.add('hidden');
-  $('navBar').classList.add('hidden');
+  ['topBar', 'statsBar', 'roomContainer', 'navBar'].forEach(id => {
+    $(id)?.classList.add('hidden');
+  });
 
   const title = $('titleScreen');
-  title.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+  if (title) {
+    title.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+  }
 }
 
 function openHatchModal() {
@@ -282,9 +293,9 @@ function openHatchModal() {
     setMessage(`Patience ! Encore ${formatDuration(remaining)} avant l'éclosion.`);
     return;
   }
-  $('hatchModal').classList.remove('hidden');
-  $('keepMemberBtn').classList.add('hidden');
-  $('hatchStatus').textContent = "L'étagère tourne...";
+  $('hatchModal')?.classList.remove('hidden');
+  $('keepMemberBtn')?.classList.add('hidden');
+  if ($('hatchStatus')) $('hatchStatus').textContent = "L'étagère tourne...";
   pendingMember = null;
 
   const targetIdx = Math.floor(Math.random() * MEMBERS.length);
@@ -293,6 +304,7 @@ function openHatchModal() {
   const totalSteps = 20 + targetIdx;
 
   const renderShelf = (activeIdx) => {
+    if (!$('shelfGrid')) return;
     $('shelfGrid').innerHTML = MEMBERS.map((m, i) => `
       <div class="px-1 py-1.5 rounded-lg text-[6px] text-center border ${
         i === activeIdx
@@ -311,9 +323,11 @@ function openHatchModal() {
       hatchTimer = null;
       pendingMember = MEMBERS[targetIdx];
       renderShelf(targetIdx);
-      $('hatchStatus').textContent = `C'est ${pendingMember.name} !`;
-      $('keepMemberBtn').textContent = `GARDER ${pendingMember.name.toUpperCase()}`;
-      $('keepMemberBtn').classList.remove('hidden');
+      if ($('hatchStatus')) $('hatchStatus').textContent = `C'est ${pendingMember.name} !`;
+      if ($('keepMemberBtn')) {
+        $('keepMemberBtn').textContent = `GARDER ${pendingMember.name.toUpperCase()}`;
+        $('keepMemberBtn').classList.remove('hidden');
+      }
       return;
     }
     currentIdx = (currentIdx + 1) % MEMBERS.length;
@@ -328,7 +342,7 @@ function confirmHatchMember() {
   state.currentRoom = 'living';
   saveState();
 
-  $('hatchModal').classList.add('hidden');
+  $('hatchModal')?.classList.add('hidden');
   setMessage(`${pendingMember.name} a rejoint la maison !`);
   renderCurrentRoom(0);
 }
@@ -356,9 +370,9 @@ function checkNightFatigue() {
 }
 
 function initCore() {
-  $('startBtn').addEventListener('click', () => enterHouse(state.currentRoom));
-  $('homeBtn').addEventListener('click', () => showTitleScreen());
-  $('keepMemberBtn').addEventListener('click', confirmHatchMember);
+  $('startBtn')?.addEventListener('click', () => enterHouse(state.currentRoom));
+  $('homeBtn')?.addEventListener('click', () => showTitleScreen());
+  $('keepMemberBtn')?.addEventListener('click', confirmHatchMember);
 
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => goToRoom(btn.dataset.room));
@@ -367,11 +381,8 @@ function initCore() {
   checkNightFatigue();
   setInterval(checkNightFatigue, 30000);
 
-  if (state.started) {
-    enterHouse(state.currentRoom);
-  } else {
-    showTitleScreen();
-  }
+  // Toujours démarrer sur l'écran titre (avec le GIF Start et SE CONNECTER)
+  showTitleScreen();
 }
 
 window.addEventListener('DOMContentLoaded', initCore);
