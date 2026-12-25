@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'stay_house_save_v1';
+const STORAGE_KEY = 'house_save_v1';
 
 const ROOM_ORDER = ['kitchen', 'bath', 'living', 'bedroom', 'games'];
 
@@ -303,7 +303,7 @@ function confirmHatchMember() {
   saveState();
 
   $('hatchModal').classList.add('hidden');
-  setMessage(`${pendingMember.name} a rejoint Stay House !`);
+  setMessage(`${pendingMember.name} a rejoint la maison !`);
   renderCurrentRoom(0);
 }
 
