@@ -323,6 +323,7 @@ function openHatchModal() {
     setMessage(`Patience ! Encore ${formatDuration(remaining)} avant l'éclosion.`);
     return;
   }
+
   $('hatchModal')?.classList.remove('hidden');
   $('keepMemberBtn')?.classList.add('hidden');
   if ($('hatchStatus')) $('hatchStatus').textContent = "L'étagère tourne...";
@@ -333,18 +334,42 @@ function openHatchModal() {
   let steps = 0;
   const totalSteps = 20 + targetIdx;
 
-  const renderShelf = (activeIdx) => {
-    if (!$('shelfGrid')) return;
-    $('shelfGrid').innerHTML = MEMBERS.map((m, i) => `
-      <div class="px-1.5 py-2 rounded-lg text-[10px] font-bold text-center border ${
-        i === activeIdx
-          ? 'bg-amber-400 text-[#1b1726] border-white scale-105'
-          : 'bg-black/50 text-white/75 border-white/15'
-      }">${m.name}</div>
-    `).join('');
+  const renderShelf = (activeIdx, selectable = false) => {
+    const grid = $('shelfGrid');
+    if (!grid) return;
+
+    grid.innerHTML = MEMBERS.map((m, i) => {
+      const isSelected = i === activeIdx;
+      return `
+        <button
+          type="button"
+          data-member-idx="${i}"
+          class="hatch-member-btn btn-pixel px-1.5 py-2 rounded-lg text-[10px] font-bold text-center border ${
+            isSelected
+              ? 'bg-amber-400 text-[#1b1726] border-white scale-105'
+              : 'bg-black/50 text-white/75 border-white/15'
+          }"
+        >${m.name}</button>
+      `;
+    }).join('');
+
+    if (selectable) {
+      grid.querySelectorAll('.hatch-member-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.memberIdx);
+          pendingMember = MEMBERS[idx];
+          renderShelf(idx, true);
+          if ($('hatchStatus')) $('hatchStatus').textContent = `Choisi : ${pendingMember.name}`;
+          if ($('keepMemberBtn')) {
+            $('keepMemberBtn').textContent = `GARDER ${pendingMember.name.toUpperCase()}`;
+            $('keepMemberBtn').classList.remove('hidden');
+          }
+        });
+      });
+    }
   };
 
-  renderShelf(currentIdx);
+  renderShelf(currentIdx, false);
 
   hatchTimer = setInterval(() => {
     steps++;
@@ -352,8 +377,8 @@ function openHatchModal() {
       clearInterval(hatchTimer);
       hatchTimer = null;
       pendingMember = MEMBERS[targetIdx];
-      renderShelf(targetIdx);
-      if ($('hatchStatus')) $('hatchStatus').textContent = `C'est ${pendingMember.name} !`;
+      renderShelf(targetIdx, true);
+      if ($('hatchStatus')) $('hatchStatus').textContent = `C'est ${pendingMember.name} ! (Clique pour changer)`;
       if ($('keepMemberBtn')) {
         $('keepMemberBtn').textContent = `GARDER ${pendingMember.name.toUpperCase()}`;
         $('keepMemberBtn').classList.remove('hidden');
@@ -361,7 +386,7 @@ function openHatchModal() {
       return;
     }
     currentIdx = (currentIdx + 1) % MEMBERS.length;
-    renderShelf(currentIdx);
+    renderShelf(currentIdx, false);
   }, 110);
 }
 
