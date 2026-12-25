@@ -12,25 +12,25 @@ const ROOMS = {
 };
 
 const MEMBERS = [
-  { id: 'bangchan', name: 'Bang Chan', img: 'Bangchan.png', food: 'food_curry.jpg',           foodName: 'Curry' },
+  { id: 'bangchan', name: 'Bang Chan', img: 'Bangchan.png', food: 'food_curry.png',           foodName: 'Curry' },
   { id: 'leeknow',  name: 'Lee Know',  img: 'leeknow.png',  food: 'food_pudding.png',         foodName: 'Pudding' },
-  { id: 'changbin', name: 'Changbin',  img: 'Changbin.png', food: 'food_jajangmyeon.jpg',     foodName: 'Jajangmyeon' },
-  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.jpg',         foodName: 'Sashimi' },
+  { id: 'changbin', name: 'Changbin',  img: 'Changbin.png', food: 'food_jajangmyeon.png',     foodName: 'Jajangmyeon' },
+  { id: 'hyunjin',  name: 'Hyunjin',   img: 'Hyunjin.png',  food: 'food_sashimi.png',         foodName: 'Sashimi' },
   { id: 'jisung',   name: 'Han',       img: 'Jisung.png',   food: 'food_cheesecake.png',      foodName: 'Cheesecake' },
-  { id: 'felix',    name: 'Felix',     img: 'felix.png',    food: 'food_budae.jpg',           foodName: 'Budae Jjigae' },
-  { id: 'seungmin', name: 'Seungmin',  img: 'Seungmin.png', food: 'food_gukbap.jpg',          foodName: 'Gukbap' },
-  { id: 'in',       name: 'I.N',       img: 'I.N.png',      food: 'food_strawberry_cake.jpg', foodName: 'Gâteau fraises' }
+  { id: 'felix',    name: 'Felix',     img: 'Felix.png',    food: 'food_budae.png',           foodName: 'Budae Jjigae' },
+  { id: 'seungmin', name: 'Seungmin',  img: 'Seungmin.png', food: 'food_gukbap.png',          foodName: 'Gukbap' },
+  { id: 'in',       name: 'I.N',       img: 'I.N.png',      food: 'food_strawberry_cake.png', foodName: 'Gâteau fraises' }
 ];
 
 const FOODS_BASE = [
-  { id: 'bubble_tea', name: 'Bubble Tea', img: 'bubble_tea.jpg', gain: 5,  price: 3, cat: 'Boisson' },
+  { id: 'bubble_tea', name: 'Bubble Tea', img: 'bubble_tea.png', gain: 5,  price: 3, cat: 'Boisson' },
   { id: 'pop_corn',   name: 'Popcorn',    img: 'pop_corn.jpg',   gain: 10, price: 5, cat: 'Tapas' },
-  { id: 'onigiri',    name: 'Onigiri',    img: 'onigiri.jpg',    gain: 10, price: 5, cat: 'Tapas' },
-  { id: 'ice_cream',  name: 'Glace',      img: 'ice_cream.jpg',  gain: 10, price: 5, cat: 'Tapas' },
-  { id: 'croissant',  name: 'Croissant',  img: 'croissant.jpg',  gain: 10, price: 5, cat: 'Tapas' },
-  { id: 'corn_dog',   name: 'Corn Dog',   img: 'corn_dog.jpg',   gain: 15, price: 8, cat: 'Plat' },
-  { id: 'pizza',      name: 'Pizza',      img: 'pizza.jpg',      gain: 15, price: 8, cat: 'Plat' },
-  { id: 'sandwich',   name: 'Sandwich',   img: 'sandwich.jpg',   gain: 15, price: 8, cat: 'Plat' }
+  { id: 'onigiri',    name: 'Onigiri',    img: 'onigiri.png',    gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'ice_cream',  name: 'Glace',      img: 'ice_cream.png',  gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'croissant',  name: 'Croissant',  img: 'croissant.png',  gain: 10, price: 5, cat: 'Tapas' },
+  { id: 'corn_dog',   name: 'Corn Dog',   img: 'corn_dog.png',   gain: 15, price: 8, cat: 'Plat' },
+  { id: 'pizza',      name: 'Pizza',      img: 'pizza.png',      gain: 15, price: 8, cat: 'Plat' },
+  { id: 'sandwich',   name: 'Sandwich',   img: 'sandwich.png',   gain: 15, price: 8, cat: 'Plat' }
 ];
 
 const SOAPS_BASE = [
@@ -41,7 +41,7 @@ const SOAPS_BASE = [
 ];
 
 const ROOM_MODULES = {};
-const EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
+const CORE_EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
 let hatchTimer = null;
 let pendingMember = null;
 
@@ -114,10 +114,10 @@ function getPlayerUsername() {
   }
 }
 
-function getEggRemainingMs() {
+function coreGetEggRemainingMs() {
   if (state.hatched) return 0;
   const elapsed = Date.now() - (state.eggStartTime || Date.now());
-  return Math.max(0, EGG_HATCH_DURATION_MS - elapsed);
+  return Math.max(0, CORE_EGG_HATCH_DURATION_MS - elapsed);
 }
 
 function formatDuration(ms) {
@@ -288,7 +288,7 @@ function showTitleScreen() {
 
 function openHatchModal() {
   if (state.hatched || hatchTimer) return;
-  const remaining = getEggRemainingMs();
+  const remaining = coreGetEggRemainingMs();
   if (remaining > 0) {
     setMessage(`Patience ! Encore ${formatDuration(remaining)} avant l'éclosion.`);
     return;
@@ -381,7 +381,6 @@ function initCore() {
   checkNightFatigue();
   setInterval(checkNightFatigue, 30000);
 
-  // Toujours démarrer sur l'écran titre (avec le GIF Start et SE CONNECTER)
   showTitleScreen();
 }
 
