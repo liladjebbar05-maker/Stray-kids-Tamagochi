@@ -1,6 +1,13 @@
 registerRoomModule('living', {
+  _interval: null,
+
   render(container) {
     const member = getSelectedMember();
+
+    if (this._interval) {
+      clearInterval(this._interval);
+      this._interval = null;
+    }
 
     if (!state.hatched) {
       container.innerHTML = `
@@ -9,8 +16,11 @@ registerRoomModule('living', {
           <div class="px-3 py-1.5 rounded-lg bg-black/70 text-[8px] text-amber-100">
             ŒUF AU SALON
           </div>
-          <button id="livingHatchBtn" class="btn-pixel px-4 py-2.5 rounded-xl bg-amber-400 text-[#1b1726] text-[8px]">
-            ÉCLORE
+          <div id="eggCountdown" class="px-3 py-1.5 rounded-lg bg-black/75 border border-amber-300/30 text-[7px] text-amber-200">
+            Calcul...
+          </div>
+          <button id="livingHatchBtn" class="btn-pixel px-4 py-2.5 rounded-xl bg-amber-400 text-[#1b1726] text-[8px] opacity-50">
+            ÉCLORE (24H)
           </button>
         </div>
       `;
@@ -20,7 +30,28 @@ registerRoomModule('living', {
           egg.outerHTML = '<div class="egg-float text-8xl">🥚</div>';
         }, { once: true });
       }
-      document.getElementById('livingHatchBtn').addEventListener('click', openHatchModal);
+
+      const hatchBtn = document.getElementById('livingHatchBtn');
+      const countdownEl = document.getElementById('eggCountdown');
+
+      const syncCountdown = () => {
+        if (state.hatched || !countdownEl || !hatchBtn) return;
+        const rem = getEggRemainingMs();
+        if (rem <= 0) {
+          countdownEl.textContent = "L'œuf est prêt à éclore !";
+          hatchBtn.textContent = 'ÉCLORE MAINTENANT';
+          hatchBtn.classList.remove('opacity-50');
+        } else {
+          countdownEl.textContent = `Éclosion dans : ${formatDuration(rem)}`;
+          hatchBtn.textContent = 'ÉCLORE (24H)';
+          hatchBtn.classList.add('opacity-50');
+        }
+      };
+
+      syncCountdown();
+      this._interval = setInterval(syncCountdown, 1000);
+
+      hatchBtn.addEventListener('click', () => openHatchModal());
       return;
     }
 
