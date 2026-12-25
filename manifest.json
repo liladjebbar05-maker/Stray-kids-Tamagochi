@@ -1,0 +1,25 @@
+{
+  "name": "SKZ Tamagotchi",
+  "short_name": "SKZ Tama",
+  "description": "Tamagotchi Stray Kids sur navigateur",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14111d",
+  "theme_color": "#14111d",
+  "icons": [
+    {
+      "src": "./egg.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./egg.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
