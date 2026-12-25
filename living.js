@@ -1,4 +1,4 @@
-const EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
+const LIVING_EGG_HATCH_DURATION_MS = 24 * 60 * 60 * 1000;
 let livingHatchInterval = null;
 
 function formatCountdown(ms) {
@@ -9,12 +9,12 @@ function formatCountdown(ms) {
   return [h, m, s].map(n => String(n).padStart(2, '0')).join(':');
 }
 
-function getEggRemainingMs() {
+function getLivingEggRemainingMs() {
   if (!state.eggStartTime) {
     state.eggStartTime = Date.now();
     saveState();
   }
-  return Math.max(0, EGG_HATCH_DURATION_MS - (Date.now() - state.eggStartTime));
+  return Math.max(0, LIVING_EGG_HATCH_DURATION_MS - (Date.now() - state.eggStartTime));
 }
 
 registerRoomModule('living', {
@@ -27,7 +27,7 @@ registerRoomModule('living', {
     const member = getSelectedMember();
 
     if (!state.hatched) {
-      const remaining = getEggRemainingMs();
+      const remaining = getLivingEggRemainingMs();
       const ready = remaining <= 0;
 
       container.innerHTML = `
@@ -62,13 +62,13 @@ registerRoomModule('living', {
 
       const hatchBtn = document.getElementById('livingHatchBtn');
       hatchBtn.addEventListener('click', () => {
-        if (getEggRemainingMs() > 0) return;
+        if (getLivingEggRemainingMs() > 0) return;
         openHatchModal();
       });
 
       if (!ready) {
         livingHatchInterval = setInterval(() => {
-          const left = getEggRemainingMs();
+          const left = getLivingEggRemainingMs();
           const countdownEl = document.getElementById('eggCountdown');
           const btnEl = document.getElementById('livingHatchBtn');
           if (!countdownEl || !btnEl) {
